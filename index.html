@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
 
@@ -47,14 +47,97 @@ canvas{
 
     display:flex;
 
+    flex-direction:column;
+
     justify-content:center;
 
     align-items:center;
 
+    gap:46px;
+
     pointer-events:none;
 
     z-index:1000;
-    transform:translateY(70px);
+}
+
+
+/* =======================================
+   HERO TEXT
+======================================= */
+
+.hero{
+
+    text-align:center;
+
+    padding:0 20px;
+
+    color:white;
+
+    transition:opacity 0.8s ease;
+
+    animation:fadeInFull 2s ease;
+}
+
+
+.hero-hi{
+
+    font-family:'Inter',sans-serif;
+
+    font-size:20px;
+
+    letter-spacing:3px;
+
+    text-transform:uppercase;
+
+    color:rgba(220,200,255,0.8);
+
+    margin-bottom:10px;
+}
+
+
+.hero-name{
+
+    font-family:'Orbitron',sans-serif;
+
+    font-size:56px;
+
+    font-weight:700;
+
+    letter-spacing:3px;
+
+    margin:0 0 18px;
+
+    text-shadow:
+        0 0 24px rgba(180,120,255,0.45),
+        0 0 60px rgba(180,120,255,0.25);
+}
+
+
+.hero-role{
+
+    font-family:'Inter',sans-serif;
+
+    font-size:18px;
+
+    line-height:1.6;
+
+    color:rgba(255,255,255,0.85);
+
+    margin:0 0 14px;
+}
+
+
+.hero-tags{
+
+    font-family:'Inter',sans-serif;
+
+    font-size:14px;
+
+    letter-spacing:2px;
+
+    text-transform:uppercase;
+
+    color:rgba(210,180,255,0.8);
 }
 
 
@@ -257,9 +340,40 @@ canvas{
 
 @media(max-width:768px){
 
+    #ui-container{
+
+        gap:30px;
+    }
+
+    .hero-hi{
+
+        font-size:14px;
+    }
+
+    .hero-name{
+
+        font-size:32px;
+
+        margin-bottom:12px;
+    }
+
+    .hero-role{
+
+        font-size:15px;
+    }
+
+    .hero-tags{
+
+        font-size:11px;
+
+        letter-spacing:1.5px;
+    }
+
     .menu-box{
 
         width:100%;
+
+        box-sizing:border-box;
 
         gap:12px;
 
@@ -353,6 +467,22 @@ canvas{
 ======================================= -->
 
 <div id="ui-container">
+
+    <div class="hero" id="hero">
+
+        <div class="hero-hi">Hi, I am</div>
+
+        <h1 class="hero-name">Sujoy Karmakar</h1>
+
+        <p class="hero-role">
+            Integrated PhD student in Astronomy &amp; Astrophysics at TIFR Mumbai
+        </p>
+
+        <div class="hero-tags">
+            Infrared Astronomy · Astrochemistry · Instrumentation
+        </div>
+
+    </div>
 
     <div class="menu-box" id="menuBox">
 
@@ -1178,6 +1308,8 @@ function showUI(){
     menuBox.style.opacity =
         '1';
 
+    document.getElementById('hero').style.opacity = '1';
+
     menuBox.style.pointerEvents =
         'auto';
 
@@ -1192,6 +1324,8 @@ function hideUI(){
 
     menuBox.style.opacity =
         '0.03';
+
+    document.getElementById('hero').style.opacity = '0.03';
 
     menuBox.style.pointerEvents =
         'none';
