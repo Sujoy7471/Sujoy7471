@@ -373,6 +373,27 @@ canvas{
 
 
 
+.skill-label{
+
+    font-size:12px;
+
+    letter-spacing:1.5px;
+
+    text-transform:uppercase;
+
+    color:rgba(210,180,255,0.7);
+
+    margin:4px 0 2px;
+}
+
+.skill-label + br,
+.info-content .skill-label:not(:first-child){
+
+    margin-top:14px;
+}
+
+
+
 /* =======================================
    SOCIALS
 ======================================= */
@@ -423,6 +444,20 @@ canvas{
 
     box-shadow:
         0 0 24px rgba(180,120,255,0.22);
+}
+
+
+
+.cv-link{
+
+    background:rgba(180,120,255,0.16);
+
+    border-color:rgba(210,170,255,0.4);
+}
+
+.cv-link:hover{
+
+    background:rgba(180,120,255,0.28);
 }
 
 
@@ -609,7 +644,7 @@ canvas{
                     <br><br>
 
                     I also love building instruments, from a homemade stellar
-                    spectrograph to phone astrophotography through various amateur
+                    spectrograph to smartphone astrophotography through various amateur
                     telescopes, and I keep exploring short side projects in
                     simulation, instrumentation and data analysis, from galaxy
                     distances to exoplanet transits.
@@ -623,6 +658,14 @@ canvas{
                 ======================================= -->
 
                 <div class="socials">
+
+                    <a
+                        class="social-link cv-link"
+                        href="cv.html"
+                        target="_blank"
+                    >
+                        📄 CV
+                    </a>
 
                     <a
                         class="social-link"
@@ -642,18 +685,18 @@ canvas{
 
                     <a
                         class="social-link"
-                        href="https://www.instagram.com/sujoy_7471"
+                        href="https://orcid.org/0009-0001-9404-8026"
                         target="_blank"
                     >
-                        Instagram
+                        ORCID
                     </a>
 
                     <a
                         class="social-link"
-                        href="https://www.facebook.com/Sujoy7471"
+                        href="https://www.instagram.com/sujoy_7471"
                         target="_blank"
                     >
-                        Facebook
+                        Instagram
                     </a>
 
                 </div>
@@ -682,7 +725,9 @@ canvas{
                     Integrated PhD (M.Sc + PhD) in Astronomy & Astrophysics<br>
                     Tata Institute of Fundamental Research, Mumbai<br><br>
 
-                    B.Sc (Hons.) in Physics — CGPA: 9.49
+                    B.Sc (Hons.) in Physics<br>
+                    Muragachha Government College, Nadia, India<br>
+                    CGPA: 9.49
 
                 </div>
 
@@ -718,10 +763,12 @@ canvas{
 
                 <div class="info-content">
 
+                    <div class="skill-label">Programming &amp; Tools</div>
                     Python • C • GNU Octave<br>
-                    Astropy • Git • LaTeX<br>
-                    Mac • Linux • Windows<br>
-                    
+                    Astropy • Git • LaTeX
+
+                    <div class="skill-label">Operating Systems</div>
+                    macOS • Windows • Linux
 
                 </div>
 
@@ -739,8 +786,8 @@ canvas{
 
                     TIFR GS 2024 — Top 0.25% nationally<br>
                     <br>
-                    AIR 52 — IIT JAM Physics<br>
-                    AIR 135 — JEST Physics<br>
+                    AIR 52 — IIT JAM Physics 2024<br>
+                    AIR 135 — JEST Physics 2024<br>
                     Cracked CUET PG 2024
 
                 </div>
@@ -795,6 +842,15 @@ canvas{
 <script type="module">
 
 import * as THREE from 'three';
+
+import { EffectComposer }
+from 'three/addons/postprocessing/EffectComposer.js';
+
+import { RenderPass }
+from 'three/addons/postprocessing/RenderPass.js';
+
+import { UnrealBloomPass }
+from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 
 
@@ -918,6 +974,410 @@ scene.add(stars);
 
 
 // =======================================
+// DISK
+// =======================================
+
+const discParticleCount = 35000;
+
+const positions =
+    new Float32Array(
+        discParticleCount*3
+    );
+
+const colors =
+    new Float32Array(
+        discParticleCount*3
+    );
+
+const color =
+    new THREE.Color();
+
+const initialAngles = [];
+const radii = [];
+const angularSpeeds = [];
+
+for(let i=0;i<discParticleCount;i++){
+
+    const radius =
+        THREE.MathUtils.randFloat(10,40);
+
+    const angle =
+        THREE.MathUtils.randFloat(
+            0,
+            2*Math.PI
+        );
+
+    const height =
+        THREE.MathUtils.randFloatSpread(
+            4-radius/40
+        );
+
+    positions[i*3] =
+        radius*Math.cos(angle);
+
+    positions[i*3+1] =
+        height;
+
+    positions[i*3+2] =
+        radius*Math.sin(angle);
+
+    initialAngles.push(angle);
+
+    radii.push(radius);
+
+    angularSpeeds.push(
+        35/Math.sqrt(
+            radius*radius*radius-9.5
+        )
+    );
+
+    const t = radius/40;
+
+    color.setHSL(
+        1.2
+        +0.1*Math.random()
+        -0.4*t,
+
+        0.8,
+
+        0.6-t*0.7
+    );
+
+    colors.set(
+        [color.r,color.g,color.b],
+        i*3
+    );
+}
+
+
+const discGeometry =
+    new THREE.BufferGeometry();
+
+discGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(
+        positions,
+        3
+    )
+);
+
+discGeometry.setAttribute(
+    'color',
+    new THREE.BufferAttribute(
+        colors,
+        3
+    )
+);
+
+const discMaterial =
+    new THREE.PointsMaterial({
+
+        size:0.18,
+
+        vertexColors:true,
+
+        transparent:true,
+
+        opacity:0.22,
+
+        depthWrite:false,
+
+        blending:
+            THREE.AdditiveBlending
+    });
+
+const disc =
+    new THREE.Points(
+        discGeometry,
+        discMaterial
+    );
+
+disc.rotation.x =
+    THREE.MathUtils.degToRad(10);
+
+scene.add(disc);
+
+
+
+// =======================================
+// CENTRAL STAR
+// =======================================
+
+const star =
+    new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+            2.2,
+            64,
+            64
+        ),
+
+        new THREE.MeshBasicMaterial({
+            color:0xfafcff
+        })
+    );
+
+scene.add(star);
+
+
+
+// =======================================
+// GLOW
+// =======================================
+
+const glow =
+    new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+            4.5,
+            64,
+            64
+        ),
+
+        new THREE.MeshBasicMaterial({
+
+            color:0xffaa33,
+
+            transparent:true,
+
+            opacity:0.015,
+
+            blending:
+                THREE.AdditiveBlending,
+
+            depthWrite:false
+        })
+    );
+
+scene.add(glow);
+
+
+
+// =======================================
+// JET AXIS
+// =======================================
+
+const diskTilt =
+    THREE.MathUtils.degToRad(10);
+
+const jetAxis =
+    new THREE.Vector3(
+        0,
+        Math.cos(diskTilt),
+        Math.sin(diskTilt)
+    ).normalize();
+
+
+
+// =======================================
+// BASIS VECTORS
+// =======================================
+
+const perp1 =
+    new THREE.Vector3(1,0,0)
+    .cross(jetAxis)
+    .normalize();
+
+const perp2 =
+    jetAxis.clone()
+    .cross(perp1)
+    .normalize();
+
+
+
+// =======================================
+// COLLIMATED JETS
+// =======================================
+
+const jetParticleCount = 8000;
+
+const jetPositions =
+    new Float32Array(
+        jetParticleCount * 3
+    );
+
+const jetColors =
+    new Float32Array(
+        jetParticleCount * 3
+    );
+
+const jetVelocities = [];
+const jetDirections = [];
+const jetOffsets = [];
+
+const jetColor =
+    new THREE.Color();
+
+for(let i=0;i<jetParticleCount;i++){
+
+    const dir =
+        Math.random()<0.5
+        ? 1
+        : -1;
+
+    const spread = 1;
+
+    const r =
+        Math.random()*spread;
+
+    const theta =
+        Math.random()*2*Math.PI;
+
+    const offset =
+        perp1.clone()
+        .multiplyScalar(
+            r*Math.cos(theta)
+        )
+
+        .add(
+            perp2.clone()
+            .multiplyScalar(
+                r*Math.sin(theta)
+            )
+        );
+
+    const launch =
+        dir*Math.random()*140;
+
+    const base =
+        jetAxis.clone()
+        .multiplyScalar(launch);
+
+    const pos =
+        base.add(offset);
+
+    jetPositions[i*3] = pos.x;
+    jetPositions[i*3+1] = pos.y;
+    jetPositions[i*3+2] = pos.z;
+
+    jetVelocities.push(
+        dir * (
+            0.45
+            + Math.random()*0.55
+        )
+    );
+
+    jetDirections.push(dir);
+
+    jetOffsets.push(offset);
+
+    jetColor.setHSL(
+        0.78,
+        1.0,
+        0.6
+    );
+
+    const brightness =
+        dir === 1
+        ? 1.0
+        : 0.18;
+
+    jetColors[i*3] =
+        jetColor.r * brightness;
+
+    jetColors[i*3+1] =
+        jetColor.g * brightness;
+
+    jetColors[i*3+2] =
+        jetColor.b * brightness;
+}
+
+
+const jetGeometry =
+    new THREE.BufferGeometry();
+
+jetGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(
+        jetPositions,
+        3
+    )
+);
+
+jetGeometry.setAttribute(
+    'color',
+    new THREE.BufferAttribute(
+        jetColors,
+        3
+    )
+);
+
+const jetMaterial =
+    new THREE.PointsMaterial({
+
+        size:0.25,
+
+        vertexColors:true,
+
+        transparent:true,
+
+        opacity:0.35,
+
+        depthWrite:false,
+
+        blending:
+            THREE.AdditiveBlending
+    });
+
+const jets =
+    new THREE.Points(
+        jetGeometry,
+        jetMaterial
+    );
+
+scene.add(jets);
+
+
+
+// =======================================
+// MOVE WHOLE SYSTEM
+// =======================================
+
+const systemOffset =
+    new THREE.Vector3(
+        10,
+        -12,
+        5
+    );
+
+disc.position.copy(systemOffset);
+
+star.position.copy(systemOffset);
+
+glow.position.copy(systemOffset);
+
+jets.position.copy(systemOffset);
+
+
+
+// =======================================
+// BLOOM
+// =======================================
+
+const composer =
+    new EffectComposer(renderer);
+
+composer.addPass(
+    new RenderPass(scene,camera)
+);
+
+composer.addPass(
+    new UnrealBloomPass(
+
+        new THREE.Vector2(
+            window.innerWidth,
+            window.innerHeight
+        ),
+
+        0.9,
+        0.35,
+        0.12
+    )
+);
+
+
+
+// =======================================
 // ANIMATION
 // =======================================
 
@@ -927,7 +1387,30 @@ function animate(){
         animate
     );
 
-    stars.rotation.y += 0.00005;
+    const elapsedTime =
+        performance.now()*0.0001;
+
+
+
+    // =======================================
+    // CAMERA DRIFT
+    // =======================================
+
+    camera.position.x =
+        -5
+        + Math.sin(performance.now()*0.00008)*1.5;
+
+    camera.position.y =
+        10
+        + Math.cos(performance.now()*0.00006)*1.2;
+
+
+
+    // =======================================
+    // STARFIELD
+    // =======================================
+
+    stars.rotation.y += 0.00008;
 
     stars.material.opacity =
         0.65
@@ -935,10 +1418,139 @@ function animate(){
             performance.now()*0.00025
         );
 
-    renderer.render(
-        scene,
-        camera
-    );
+
+
+    // =======================================
+    // DISK ROTATION
+    // =======================================
+
+    const pos =
+        discGeometry.attributes.position.array;
+
+    for(let i=0;i<discParticleCount;i++){
+
+        let angle =
+            initialAngles[i]
+            - angularSpeeds[i]
+            * elapsedTime;
+
+        let r = radii[i];
+
+        pos[i*3] =
+            r*Math.cos(angle);
+
+        pos[i*3+2] =
+            r*Math.sin(angle);
+    }
+
+    discGeometry
+        .attributes
+        .position
+        .needsUpdate = true;
+
+
+
+    // =======================================
+    // STAR PULSE
+    // =======================================
+
+    star.material.opacity =
+        0.68
+        + 0.16*Math.sin(
+            performance.now()*0.0007
+        );
+
+
+
+    // =======================================
+    // JET ANIMATION
+    // =======================================
+
+    const jetPos =
+        jetGeometry.attributes.position.array;
+
+    for(let i=0;i<jetParticleCount;i++){
+
+        const dir =
+            jetDirections[i];
+
+        const speed =
+            jetVelocities[i];
+
+        jetPos[i*3] +=
+            jetAxis.x * speed;
+
+        jetPos[i*3+1] +=
+            jetAxis.y * speed;
+
+        jetPos[i*3+2] +=
+            jetAxis.z * speed;
+
+        const dist =
+            Math.sqrt(
+                jetPos[i*3]**2 +
+                jetPos[i*3+1]**2 +
+                jetPos[i*3+2]**2
+            );
+
+        const widen =
+            0.08 * dist;
+
+        jetPos[i*3] +=
+            (Math.random()-0.5)
+            * widen;
+
+        jetPos[i*3+1] +=
+            (Math.random()-0.5)
+            * widen;
+
+        jetPos[i*3+2] +=
+            (Math.random()-0.5)
+            * widen;
+
+        if(dist > 140){
+
+            const launch =
+                dir*Math.random()*2;
+
+            const base =
+                jetAxis.clone()
+                .multiplyScalar(launch);
+
+            const offset =
+                jetOffsets[i];
+
+            const p =
+                base.add(offset);
+
+            jetPos[i*3] = p.x;
+            jetPos[i*3+1] = p.y;
+            jetPos[i*3+2] = p.z;
+        }
+    }
+
+    jetGeometry
+        .attributes
+        .position
+        .needsUpdate = true;
+
+
+
+    // =======================================
+    // BLOOM PULSE
+    // =======================================
+
+    composer.passes[1].strength =
+        0.9
+        + 0.08*Math.sin(
+            performance.now()*0.001
+        );
+
+
+
+    renderer.clear();
+
+    composer.render();
 }
 
 animate();
